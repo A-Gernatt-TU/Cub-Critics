@@ -8,6 +8,7 @@ const venueRoutes = require('./venueRoutes');
 const reviewRoutes = require('./reviewRoutes');
 const profileRoutes = require('./profileRoutes');
 const adminRoutes = require('./adminRoutes');
+const suggestionRoutes = require('./suggestionRoutes');
 
 const router = express.Router();
 
@@ -16,6 +17,7 @@ router.use('/auth', authRoutes);
 router.use('/', venueRoutes); // /categories and /venues/...
 router.use('/', reviewRoutes); // /venues/:id/reviews (write), /reviews/...
 router.use('/users', profileRoutes);
+router.use('/suggestions', suggestionRoutes);
 router.use('/admin', adminRoutes);
 
 module.exports = router;

@@ -89,6 +89,11 @@ const reportWriteLimiters = createWriteLimiters({
   message: 'You are sending reports too quickly. Please wait a while before trying again.',
 });
 
+const suggestionWriteLimiters = createWriteLimiters({
+  ...RATE_LIMITS.suggestion,
+  message: 'You are sending suggestions too quickly. Please wait a while before trying again.',
+});
+
 const uploadLimiters = createWriteLimiters({
   ...RATE_LIMITS.upload,
   message: 'You are uploading too many images. Please wait a while before trying again.',
@@ -103,4 +108,5 @@ module.exports = {
   registerLimiter,
   reviewWriteLimiters,
   reportWriteLimiters,
+  suggestionWriteLimiters,
 };

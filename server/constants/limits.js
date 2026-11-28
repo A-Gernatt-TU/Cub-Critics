@@ -14,6 +14,8 @@ const RATE_LIMITS = Object.freeze({
   // Used by the review and report endpoints (per logged-in account AND per IP).
   review: { windowMs: HOUR, perAccount: 30, perIp: 60 },
   report: { windowMs: HOUR, perAccount: 20, perIp: 60 },
+  // Suggestions box: a few per hour is plenty for a real person.
+  suggestion: { windowMs: HOUR, perAccount: 5, perIp: 30 },
   // Profile pictures and venue photos.
   upload: { windowMs: HOUR, perAccount: 20, perIp: 60 },
 });
@@ -24,6 +26,8 @@ module.exports = Object.freeze({
   BIO_MAX_LENGTH: 250, // FR#12
   REVIEW_MAX_LENGTH: 1000, // FR#25
   REPORT_COMMENT_MAX_LENGTH: 500,
+  SUGGESTION_MIN_LENGTH: 5,
+  SUGGESTION_MAX_LENGTH: 1000,
   MENU_MAX_ITEMS_PER_VENUE: 200,
   VENUE_PHOTO_MAX_COUNT: 15, // per venue, so one account cannot fill the disk
   RATING_MIN: 1, // FR#24

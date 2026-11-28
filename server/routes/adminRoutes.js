@@ -19,6 +19,8 @@
 //   POST   /api/admin/venues/:id/photos              multipart field "file", JPG/PNG up to 5 MB (FR#51)
 //   DELETE /api/admin/photos/:id                                                          (FR#52)
 //   POST   /api/admin/categories  PATCH/DELETE /api/admin/categories/:id
+//   GET    /api/admin/suggestions                    ?status=new|done|dismissed &limit &offset
+//   PATCH  /api/admin/suggestions/:id                { status: new|done|dismissed }
 const express = require('express');
 const { createHandler } = require('../utils/handler');
 const validate = require('../middleware/validate');
@@ -36,7 +38,12 @@ const {
   categorySchema,
 } = require('../validators/venueSchemas');
 const { noteSchema, removeSchema, queueQuerySchema } = require('../validators/moderationSchemas');
+const {
+  suggestionQuerySchema,
+  updateSuggestionSchema,
+} = require('../validators/suggestionSchemas');
 const moderationController = require('../controllers/moderationController');
+const suggestionController = require('../controllers/suggestionController');
 const adminVenueController = require('../controllers/adminVenueController');
 const menuController = require('../controllers/menuController');
 const photoController = require('../controllers/photoController');
@@ -144,5 +151,17 @@ router.patch(
   createHandler(withBody, categoryController.renameCategory)
 );
 router.delete('/categories/:id', createHandler(withId, categoryController.deleteCategory));
+
+// ---- suggestions box ----
+router.get(
+  '/suggestions',
+  validate({ query: suggestionQuerySchema }),
+  createHandler((req) => ({ query: req.validated.query }), suggestionController.adminList)
+);
+router.patch(
+  '/suggestions/:id',
+  validate({ body: updateSuggestionSchema }),
+  createHandler(withBody, suggestionController.adminUpdate)
+);
 
 module.exports = router;

@@ -26,6 +26,8 @@ const ENDPOINTS = [
   ['post', '/api/admin/categories'],
   ['patch', '/api/admin/categories/1'],
   ['delete', '/api/admin/categories/1'],
+  ['get', '/api/admin/suggestions'],
+  ['patch', '/api/admin/suggestions/1'],
   // Even addresses that do not exist must not reveal anything to non-administrators.
   ['get', '/api/admin/anything-else'],
   ['get', '/api/admin'],

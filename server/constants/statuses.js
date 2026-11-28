@@ -36,6 +36,22 @@ const REPORT_REASON_LABELS = Object.freeze({
   [REPORT_REASON.OTHER]: 'Other',
 });
 
+// Suggestions box: ideas users send to the administrators.
+const SUGGESTION_STATUS = Object.freeze({ NEW: 'new', DONE: 'done', DISMISSED: 'dismissed' });
+const SUGGESTION_KIND = Object.freeze({
+  VENUE: 'venue',
+  MENU: 'menu',
+  SITE: 'site',
+  OTHER: 'other',
+});
+// What the suggestion form shows for each kind.
+const SUGGESTION_KIND_LABELS = Object.freeze({
+  [SUGGESTION_KIND.VENUE]: 'Suggest a new venue',
+  [SUGGESTION_KIND.MENU]: 'Menu or hours correction',
+  [SUGGESTION_KIND.SITE]: 'Website feedback',
+  [SUGGESTION_KIND.OTHER]: 'Something else',
+});
+
 const MODERATION_ACTION = Object.freeze({ APPROVE: 'approve', FLAG: 'flag', REMOVE: 'remove' });
 
 const values = (obj) => Object.values(obj);
@@ -49,5 +65,8 @@ module.exports = {
   REPORT_REASON,
   REPORT_REASON_LABELS,
   MODERATION_ACTION,
+  SUGGESTION_STATUS,
+  SUGGESTION_KIND,
+  SUGGESTION_KIND_LABELS,
   values,
 };

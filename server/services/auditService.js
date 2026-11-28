@@ -25,6 +25,7 @@ const EVENTS = Object.freeze({
   CATEGORY_CREATED: 'category_created',
   CATEGORY_UPDATED: 'category_updated',
   CATEGORY_DELETED: 'category_deleted',
+  SUGGESTION_UPDATED: 'suggestion_updated',
 });
 
 // The column is type INET, so anything that is not a plain IP address is stored as NULL.
