@@ -96,12 +96,12 @@ function init() {
         '<button class="save-button' + (isSaved ? ' is-saved' : '') + '" type="button" data-save="' + venue.id + '" aria-pressed="' + isSaved + '" aria-label="' + (isSaved ? 'Remove ' : 'Save ') + escapeHtml(venue.name) + (isSaved ? ' from saved venues' : ' to saved venues') + '">' +
         (isSaved ? '♥' : '♡') + '</button></div>' +
         '<div class="card-body"><div class="card-topline"><span class="card-category">' + escapeHtml(venue.category) + '</span>' +
-        '<span class="hours-status' + (venue.open ? ' open' : '') + '"><span class="status-dot"></span>' + (liveSource ? (venue.open ? 'Open now' : 'Closed now') : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
+        '<span class="hours-status' + (venue.open ? ' open' : '') + '"><span class="status-dot"></span>' + (liveSource ? (venue.hoursKnown === false ? 'Hours not added' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
         '<h3>' + escapeHtml(venue.name) + '</h3><p class="card-desc">' + escapeHtml(venue.summary) + '</p>' +
         '<div class="card-tags">' + venue.tags.map(tag => '<span>' + escapeHtml(tag) + '</span>').join("") + '</div>' +
-        '<div class="card-bottom"><div class="card-rating"><span class="star" aria-hidden="true">★</span><strong>' + (venue.reviews ? venue.rating.toFixed(1) : 'New') + '</strong><span> (' + venue.reviews + ' ' + countLabel + ')</span></div>' +
-        '<div class="card-actions"><button type="button" class="details-button" data-venue="' + venue.id + '" data-tab="reviews" aria-label="Read reviews for ' + escapeHtml(venue.name) + '">Read reviews ↗</button>' +
-        '<button type="button" class="card-review-button" data-venue="' + venue.id + '" data-tab="reviews" aria-label="Write a review for ' + escapeHtml(venue.name) + '">★ Write review</button></div></div></div></article>';
+        '<div class="card-bottom"><button type="button" class="card-rating" data-venue="' + venue.id + '" data-tab="reviews" aria-label="Read reviews for ' + escapeHtml(venue.name) + '"><span class="star" aria-hidden="true">★</span><strong>' + (venue.reviews ? venue.rating.toFixed(1) : 'New') + '</strong><span> (' + venue.reviews + ' ' + countLabel + ')</span></button>' +
+        '<div class="card-actions"><button type="button" class="details-button" data-venue="' + venue.id + '" data-tab="menu" aria-label="View menu for ' + escapeHtml(venue.name) + '">Menu ↗</button>' +
+        '<button type="button" class="card-review-button" data-venue="' + venue.id + '" data-tab="write" aria-label="Write a review for ' + escapeHtml(venue.name) + '">★ Write review</button></div></div></div></article>';
     }).join("");
   }
 
@@ -114,15 +114,16 @@ function init() {
       '<span aria-hidden="true">' + venue.emoji + '</span><span class="dialog-art-label">' + (liveSource ? 'CAMPUS DINING' : 'INTERACTIVE DEMO') + '</span></div>' +
       '<div class="dialog-inner"><span class="section-kicker">' + (liveSource ? 'TOWSON DINING DIRECTORY' : 'CUB CRITICS SAMPLE') + '</span><h2 id="dialog-title">' + escapeHtml(venue.name) + '</h2>' +
       '<p>' + escapeHtml(venue.summary) + '</p><div class="dialog-stats">' +
-      '<span>★ ' + venue.rating.toFixed(1) + ' fictional rating</span><span>' + venue.reviews + ' sample reviews</span><span>' + (liveSource ? (venue.open ? 'Open now' : 'Closed now') : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
+      '<span>★ ' + venue.rating.toFixed(1) + ' fictional rating</span><span>' + venue.reviews + ' sample reviews</span><span>' + (liveSource ? (venue.hoursKnown === false ? 'Hours not added' : (venue.open ? 'Open now' : 'Closed now')) : (venue.open ? 'Sample open' : 'Sample closed')) + '</span></div>' +
       '<div class="dialog-heading-row"><h3>What’s on the sample menu?</h3>' +
       '<button class="dialog-save' + (isSaved ? ' is-saved' : '') + '" data-save="' + venue.id + '" type="button" aria-pressed="' + isSaved + '">' +
       (isSaved ? '♥ Saved' : '♡ Save venue') + '</button></div>' +
       '<ul class="sample-menu">' + venue.menu.map((item, index) => '<li><span>' + escapeHtml(item) + '</span><small>0' + (index + 1) + '</small></li>').join("") + '</ul>' +
       '<p class="dialog-warning"><strong>Prototype only.</strong> These names, ratings, sample hours, menu items and review counts are fictional. Real menus and student reviews are not connected yet.</p></div>';
     if (!dialog.open) dialog.showModal();
+    $("dialog-close").focus({ preventScroll: true });
+    dialog.scrollTop = 0;
     if (window.CubReviewExperience) window.CubReviewExperience.show(venue, tab);
-    $("dialog-close").focus();
   }
 
   function toggleSave(id, origin) {

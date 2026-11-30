@@ -6,6 +6,8 @@
   const STORE = 'cub-critics-demo-reviews-v2';
   const configuredBase = String(root.CUB_CRITICS_API_BASE || '').trim().replace(/\/+$/, '');
   let live = false;
+  let venueViewToken = 0;
+  let navigationIntent = 0;
   let unavailable = false;
   let directory = [];
   let user = null;
@@ -93,6 +95,7 @@
       id: item.id, name: item.name, category, emoji: icons[category] || '🍽️',
       rating: item.avgRating ?? 0, reviews: item.reviewCount ?? 0,
       open: Boolean(item.openStatus?.isOpen),
+      hoursKnown: item.openStatus?.hoursKnown !== false,
       menu: Array.isArray(item.matchedMenuItems) ? item.matchedMenuItems : [],
       tags: item.location ? [item.location] : [category],
       summary: item.description || 'Explore this campus dining destination.',
@@ -210,18 +213,40 @@
       panel.hidden = panel.dataset.tabPanel !== tab;
     });
   }
+  function formatMenuPrice(item, index = 0) {
+    if (item.price == null) return '0' + (index + 1);
+    return item.priceType === 'meals' ? Number(item.price) + 'M' : '$' + Number(item.price).toFixed(2);
+  }
+  function groupMenuItems(items) {
+    const groups = new Map();
+    for (const item of items) {
+      const category = item.priceType === 'meals' ? 'Tiger Meals' : (item.category || 'Menu');
+      if (!groups.has(category)) groups.set(category, []);
+      groups.get(category).push(item);
+    }
+    return [...groups].sort(([a], [b]) => (a === 'Tiger Meals') - (b === 'Tiger Meals'));
+  }
+  function renderMenuGroups(items) {
+    return groupMenuItems(items).map(([category, entries]) =>
+      '<section class="menu-category"><h4>' + escape(category) + '</h4><ul class="rich-menu">' +
+      entries.map((item, i) => '<li><div class="menu-icon">' + escape(venue?.emoji || '🍽️') +
+        '</div><div><strong>' + escape(item.name) + '</strong>' +
+        (item.description ? '<small>' + escape(item.description) + '</small>' : '') +
+        '</div><span class="menu-price">' + formatMenuPrice(item, i) + '</span></li>').join('') +
+      '</ul></section>').join('');
+  }
   function renderMenu(detail) {
     const target = $('venue-menu-content');
     if (!target) return;
     const items = live ? (detail?.menu?.items || []) : venue.menu.map((name, i) => ({ id: i, name, price: null }));
     const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-    const hoursHtml = live && Array.isArray(detail?.hours) ?
+    const hoursHtml = live && detail?.openStatus?.hoursKnown === false
+      ? '<section class="venue-more-info"><h3>Opening hours</h3><p>Hours not added yet.</p></section>'
+      : live && Array.isArray(detail?.hours) ?
       '<section class="venue-more-info"><h3>Opening hours</h3><div class="hours-table">' + detail.hours.map(day => '<div><span>' + days[day.dayOfWeek] + '</span><strong>' + (day.isClosed ? 'Closed' : (day.periods || []).map(period => escape(period.opensAt) + '–' + escape(period.closesAt)).join(', ')) + '</strong></div>').join('') + '</div></section>' : '';
     const locationHtml = live && detail?.location ? '<p class="venue-location">⌖ ' + escape(detail.location) + '</p>' : '';
     target.innerHTML = '<div class="panel-heading"><div><h3>On the menu</h3><p>Explore what this venue serves.</p>' + locationHtml + '</div></div>' +
-      (items.length ? '<ul class="rich-menu">' + items.map((item, i) =>
-      '<li><div class="menu-icon">' + escape(venue.emoji || '🍽️') + '</div><div><strong>' + escape(item.name) + '</strong>' + (item.description ? '<small>' + escape(item.description) + '</small>' : '') +
-      '</div><span class="menu-price">' + (item.price == null ? '0' + (i + 1) : '$' + Number(item.price).toFixed(2)) + '</span></li>').join('') + '</ul>' : '<p class="review-muted">No menu items have been added yet.</p>') +
+      (items.length ? renderMenuGroups(items) : '<p class="review-muted">No menu items have been added yet.</p>') +
       '<p class="menu-notice">' + escape(live ? (detail?.menu?.notice || 'Menus and prices may change. Verify at the venue.') : 'Illustrative menu only — not verified campus food or pricing.') + '</p>' + hoursHtml;
   }
   async function loadReviews() {
@@ -244,6 +269,9 @@
     }
   }
   async function show(nextVenue, tab = 'reviews') {
+    const viewToken = ++venueViewToken;
+    const intent = ++navigationIntent;
+    const wantsComposer = tab === 'write';
     venue = nextVenue;
     sort = 'newest';
     ++panelToken;
@@ -258,17 +286,23 @@
       '<div class="venue-workflow"><div><strong>Find it.</strong><span>Explore the menu</span></div><span aria-hidden="true">→</span><div><strong>Read it.</strong><span>See student feedback</span></div><span aria-hidden="true">→</span><div><strong>Rate it.</strong><span>Share your experience</span></div></div>' +
       '<div class="venue-tabs" role="tablist" aria-label="Venue sections"><button type="button" role="tab" data-venue-tab="reviews" aria-selected="true">★ Student reviews</button><button type="button" role="tab" data-venue-tab="menu" aria-selected="false">☰ Menu & details</button></div>' +
       '<section data-tab-panel="reviews" role="tabpanel" class="review-panel"><div class="review-panel-header"><div><span class="section-kicker">COMMUNITY VERDICT</span><h3>What students are saying</h3><p id="review-list-count">Loading reviews…</p></div><label>Sort reviews<select id="review-sort"><option value="newest">Newest first</option><option value="highest">Highest rated</option><option value="lowest">Lowest rated</option><option value="oldest">Oldest first</option></select></label></div>' +
-      '<div id="review-list" aria-live="polite"><p class="review-muted">Loading reviews…</p></div><div id="review-form-area" class="review-form-area"></div></section>' +
+      '<div id="review-list" aria-live="polite"><p class="review-muted">Loading reviews…</p></div><div id="review-form-area" class="review-form-area" tabindex="-1" aria-label="Write or update your review"></div></section>' +
       '<section data-tab-panel="menu" role="tabpanel" hidden><div id="venue-menu-content"><p class="review-muted">Loading menu…</p></div></section>');
-    showTab(tab);
+    showTab(wantsComposer ? 'reviews' : tab);
     if (live) {
       try {
         const detail = await api('/venues/' + nextVenue.id);
-        if (venue?.id !== nextVenue.id) return;
+        if (venue?.id !== nextVenue.id || viewToken !== venueViewToken) return;
         renderMenu(detail.venue);
-      } catch (error) { if (venue?.id === nextVenue.id) $('venue-menu-content').textContent = 'Could not load menu: ' + error.message; }
+      } catch (error) { if (venue?.id === nextVenue.id && viewToken === venueViewToken) $('venue-menu-content').textContent = 'Could not load menu: ' + error.message; }
     } else renderMenu(null);
-    if (venue?.id === nextVenue.id) await loadReviews();
+    if (venue?.id === nextVenue.id && viewToken === venueViewToken) await loadReviews();
+    // Wait for reviews to establish the form's final position, including the sign-in prompt.
+    if (wantsComposer && viewToken === venueViewToken && intent === navigationIntent && $('venue-dialog')?.open) {
+      const composer = $('review-form-area');
+      composer?.focus({ preventScroll: true });
+      composer?.scrollIntoView({ block: 'start', behavior: 'instant' });
+    }
   }
   async function submitReview(event) {
     event.preventDefault();
@@ -379,7 +413,7 @@
     updateMode();
     $('dialog-content')?.addEventListener('click', event => {
       const tab = event.target.closest('[data-venue-tab]');
-      if (tab) { showTab(tab.dataset.venueTab); return; }
+      if (tab) { ++navigationIntent; showTab(tab.dataset.venueTab); return; }
       const star = event.target.closest('[data-star]');
       if (star) { selectedRating = Number(star.dataset.star); updateStars(); $('review-error').textContent = ''; return; }
       if (event.target.closest('[data-edit-own]')) { renderComposer(); $('review-form-area').scrollIntoView({ block: 'center', behavior: 'smooth' }); $('review-text')?.focus(); return; }
@@ -424,5 +458,5 @@
   }
   const experience = { init, connect, searchDirectory, show, updateMode, message, normalizeApiVenue, get live() { return live; }, set onDataChanged(fn) { onDataChanged = fn; }, get configured() { return Boolean(configuredBase); } };
   root.CubReviewExperience = experience;
-  if (typeof module !== 'undefined' && module.exports) module.exports = { normalizeApiVenue, ratingWords };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { normalizeApiVenue, ratingWords, formatMenuPrice, groupMenuItems, renderMenuGroups };
 })(typeof window !== 'undefined' ? window : globalThis);

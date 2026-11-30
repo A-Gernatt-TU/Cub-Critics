@@ -170,3 +170,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
 .hours-table strong { text-align:right; color:#344236; }
 .venue-location { font-size:12px; color:#59735e; margin:8px 0; }
 @media(max-width:580px){.hours-table{grid-template-columns:1fr;}}
+
+/* Menu categories, including Tiger Meals at the end. */
+.menu-category + .menu-category { margin-top: 1.5rem; }
+.menu-category h4 { margin: 0 0 .75rem; font-size: 1.1rem; }

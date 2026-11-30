@@ -107,3 +107,8 @@
 @media (prefers-reduced-motion: reduce) {
   .food-emoji, .filter-btn, .save-button { transition: none; }
 }
+/* The full rating row is the keyboard-accessible Read reviews control. */
+button.card-rating { border: 0; background: transparent; padding: 6px 0; color: inherit; font-family: inherit; cursor: pointer; text-align: left; border-radius: 4px; }
+button.card-rating:hover strong, button.card-rating:hover span:last-child { text-decoration: underline; }
+button.card-rating:focus-visible { outline: 3px solid var(--gold-dark); outline-offset: 4px; }
+.review-form-area { scroll-margin-top: 20px; }
