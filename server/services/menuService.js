@@ -2,11 +2,12 @@
 // Administrators manage menu items (FR#48, FR#49, FR#50, AL#2).
 const { sequelize, Venue, MenuItem } = require('../models');
 const audit = require('./auditService');
+const { normalizeMenuFields } = require('../utils/menuFields');
 const { MENU_MAX_ITEMS_PER_VENUE } = require('../constants/limits');
 const { serializeMenuItem } = require('../utils/serializers');
 const { NotFoundError, ConflictError } = require('../utils/httpExceptions');
 
-async function createMenuItem(adminId, venueId, { name, description, price }, ip) {
+async function createMenuItem(adminId, venueId, { name, description, price, category, priceType }, ip) {
   return sequelize.transaction(async (transaction) => {
     // Locking the venue makes the "too many items" check reliable when two requests overlap.
     const venue = await Venue.findByPk(venueId, {
@@ -25,7 +26,7 @@ async function createMenuItem(adminId, venueId, { name, description, price }, ip
       });
     }
     const item = await MenuItem.create(
-      { venue_id: venueId, name, description, price },
+      { venue_id: venueId, name, description, ...normalizeMenuFields({ price, category, priceType }) },
       { transaction }
     );
     await audit.recordInTransaction(
@@ -51,7 +52,11 @@ async function updateMenuItem(adminId, itemId, changes, ip) {
     const next = {};
     if (changes.name !== undefined) next.name = changes.name;
     if (changes.description !== undefined) next.description = changes.description || null;
-    if (changes.price !== undefined) next.price = changes.price;
+    Object.assign(next, normalizeMenuFields({
+      price: changes.price !== undefined ? changes.price : Number(item.price),
+      category: changes.category !== undefined ? changes.category : item.category,
+      priceType: changes.priceType !== undefined ? changes.priceType : item.price_type,
+    }));
     await item.update(next, { transaction });
 
     await audit.recordInTransaction(
