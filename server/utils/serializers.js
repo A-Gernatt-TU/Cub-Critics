@@ -40,6 +40,8 @@ function serializeMenuItem(item) {
     name: item.name,
     description: item.description ?? null,
     price: Number(item.price),
+    category: item.category ?? 'Menu',
+    priceType: item.price_type ?? 'dollars',
   };
 }
 
