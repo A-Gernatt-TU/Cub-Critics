@@ -120,11 +120,10 @@ async function listVenues(filters = {}, now = new Date()) {
   let venues = rows.map((row) => ({
     row,
     rating: ratingFromRow(row),
-    openStatus: openStatus.statusAt(
-      schedules.weekly.get(row.id) || [],
-      schedules.special.get(row.id) || [],
-      now
-    ),
+    openStatus: {
+      ...openStatus.statusAt(schedules.weekly.get(row.id) || [], schedules.special.get(row.id) || [], now),
+      hoursKnown: Boolean((schedules.weekly.get(row.id) || []).length),
+    },
   }));
 
   if (openNow) venues = venues.filter((venue) => venue.openStatus.isOpen);
@@ -231,7 +230,7 @@ async function getVenueDetail(id, { includeInactive = false } = {}, now = new Da
     category: { id: venue.category.id, name: venue.category.name },
     ...(includeInactive ? { status: venue.status } : {}),
     ...ratingFromRow(ratingRows[0] || {}),
-    openStatus: openStatus.statusAt(weekly, special, now),
+    openStatus: { ...openStatus.statusAt(weekly, special, now), hoursKnown: weekly.length > 0 },
     hours: openStatus.weeklySchedule(weekly),
     specialHours: openStatus.upcomingSpecialHours(special, now),
     // No photos is a normal state; the frontend shows its placeholder image (FR#22).
