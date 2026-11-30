@@ -1,4 +1,5 @@
 'use strict';
+const { normalizeMenuFields } = require('../utils/menuFields');
 
 //Only edit this VENUES array with the following information in this format
 //Venues can ONLY be one of the following: 'Dining Hall', 'Café', 'Grab-and-Go', 'Fast Food'
@@ -6,7 +7,10 @@
 //Days are numbered: 0=Sunday, 6=Saturday
 //Times are in Military time format. Days with no hours listed are closed
 //For overnight hours, put the closing time after midnight, ex: '18:00', '02:00'.
-//Menu items are formatted: [(Item Name), (Description), Price]
+// Legacy menu arrays still work: [name, description, dollarPrice].
+// New format: { name: 'Loaded Nachos', category: 'Entrees', price: 9.39 }
+// Tiger Meal: { name: 'Loaded Nachos', priceType: 'meals', price: 1 }
+// Meal-priced items are automatically assigned to Tiger Meals.
 const VENUES = [
   {
     name: '7720 Café',
@@ -51,6 +55,10 @@ module.exports = {
   async up(queryInterface) {
     const q = (sql, replacements) => queryInterface.sequelize.query(sql, { replacements });
 
+    // Validate all new-format prices before inserting any venues.
+    for (const v of VENUES) for (const entry of v.menu) {
+      normalizeMenuFields(Array.isArray(entry) ? { price: entry[2] } : entry);
+    }
     for (const v of VENUES) {
       const [exists] = (await q('SELECT id FROM venues WHERE name = :name', { name: v.name }))[0];
       if (exists) continue;
@@ -89,10 +97,14 @@ module.exports = {
         }
       }
 
-      for (const [name, description, price] of v.menu) {
+      for (const entry of v.menu) {
+        const item = Array.isArray(entry)
+          ? { name: entry[0], description: entry[1], price: entry[2] }
+          : entry;
         await q(
-          'INSERT INTO menu_items (venue_id, name, description, price) VALUES (:venue, :name, :description, :price)',
-          { venue: venue.id, name, description, price }
+          'INSERT INTO menu_items (venue_id, name, description, price, category, price_type) VALUES (:venue, :name, :description, :price, :category, :price_type)',
+          { venue: venue.id, name: item.name, description: item.description ?? null,
+            ...normalizeMenuFields(item) }
         );
       }
     }
