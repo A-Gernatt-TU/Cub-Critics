@@ -183,7 +183,12 @@ const price = z
     error: 'Price can have at most two decimal places',
   });
 
+const menuCategory = safeText('Menu category', { min: 1, max: 50 });
+const priceType = z.enum(['dollars', 'meals']);
+
 const menuItemFields = {
+  category: menuCategory.optional(),
+  priceType: priceType.optional(),
   name: safeText('Name', { min: 1, max: 100 }),
   description: safeText('Description', { max: 500, multiline: true })
     .nullish()
@@ -200,6 +205,8 @@ const updateMenuItemSchema = z
     name: menuItemFields.name.optional(),
     description: safeText('Description', { max: 500, multiline: true }).nullable().optional(),
     price: price.optional(),
+    category: menuCategory.optional(),
+    priceType: priceType.optional(),
   })
   .refine((data) => Object.values(data).some((value) => value !== undefined), {
     error: 'Send at least one thing to change',
