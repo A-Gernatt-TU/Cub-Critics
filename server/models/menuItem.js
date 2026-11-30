@@ -16,6 +16,8 @@ module.exports = (sequelize, DataTypes) => {
       venue_id: { type: DataTypes.INTEGER, allowNull: false },
       name: { type: DataTypes.TEXT, allowNull: false },
       description: { type: DataTypes.TEXT, allowNull: true },
+      category: { type: DataTypes.TEXT, allowNull: false, defaultValue: 'Menu' },
+      price_type: { type: DataTypes.TEXT, allowNull: false, defaultValue: 'dollars', validate: { isIn: [['dollars', 'meals']] } },
       price: { type: DataTypes.DECIMAL(8, 2), allowNull: false, validate: { min: 0 } },
     },
     {
